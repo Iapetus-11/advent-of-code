@@ -14,33 +14,26 @@ fn main() {
         .map(|line| line.parse::<u64>().unwrap())
         .collect::<Vec<_>>();
 
-    part_1(&ids);
-    part_2(&ids);
+    let sorted_ids_by_count = get_sorted_ids_by_count(&ids);
+
+    part_1(&sorted_ids_by_count);
+    part_2(&sorted_ids_by_count);
 }
 
-fn part_1(ids: &[u64]) {
-    let mut counts = count_ids(ids);
+fn part_1(counts: &[(u64, u64)]) {
+    let mut counts = counts.to_vec();
     counts.reverse();
 
-    let answer = counts
-        .into_iter()
-        .take(3)
-        .fold(1, |acc, (id, count)| id * acc);
+    let answer: u64 = counts.into_iter().take(3).map(|(id, _)| id).product();
     println!("part 1: {answer}");
 }
 
-fn part_2(ids: &[u64]) {
-    let counts = count_ids(ids);
-
-    let answer = counts
-        .into_iter()
-        .take(3)
-        .fold(1, |acc, (id, count)| id * acc);
-
+fn part_2(counts: &[(u64, u64)]) {
+    let answer: u64 = counts.iter().take(3).map(|(id, _)| id).product();
     println!("part 2: {answer}");
 }
 
-fn count_ids(ids: &[u64]) -> Vec<(u64, u64)> {
+fn get_sorted_ids_by_count(ids: &[u64]) -> Vec<(u64, u64)> {
     let mut counts = HashMap::new();
     for id in ids {
         counts
@@ -50,6 +43,7 @@ fn count_ids(ids: &[u64]) -> Vec<(u64, u64)> {
             })
             .or_insert(1);
     }
+
     let mut counts = counts.into_iter().collect::<Vec<_>>();
     counts.sort_by_key(|(id, count)| *count);
     counts
